@@ -1,4 +1,4 @@
-# Cẩu trúc thư mục, các thành viên tự đặt tên file theo dưới đây
+# Cấu trúc thư mục, các thành viên tự đặt tên file theo dưới đây
 
 ```bash
 AXI4_Design_Project_HUST/
