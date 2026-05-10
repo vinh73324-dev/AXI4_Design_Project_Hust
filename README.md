@@ -10,16 +10,16 @@ AXI4_Design_Project_HUST/
 │   └── presentation/          # Slide thuyết trình
 ├── rtl/                       # Mã nguồn Verilog/SystemVerilog
 │   ├── include/               # File header (.vh)
-│   ├── master/                # Người 1 & Người 2
+│   ├── master/                # Trường
 │   │   ├── axi_master_write.v
 │   │   └── axi_master_read.v
-│   ├── slave/                 # Người 3
+│   ├── slave/                 # Tuấn
 │   │   ├── axi_slave_controller.v
 │   │   └── memory_model.v
-│   └── top/                   # Người 4
+│   └── top/                   # Vinh
 │       └── axi_system_top.v
 ├── sim/                       # Môi trường mô phỏng
-│   ├── tb/                    # Testbench
+│   ├── tb/                    # Testbench ->An
 │   │   ├── tb_master_lite.sv  
 │   │   └── tb_system_top.sv    
 │   └── waves/                 # File waveform
