@@ -20,9 +20,9 @@ AXI4_Design_Project_HUST/
 │       └── axi_system_top.v
 ├── sim/                       # Môi trường mô phỏng
 │   ├── tb/                    # Testbench
-│   │   ├── tb_master_lite.sv
-│   │   └── tb_system_top.sv
-│   └── waves/                 # File waveform (.do/.wcfg)
+│   │   ├── tb_master_lite.sv  
+│   │   └── tb_system_top.sv    
+│   └── waves/                 # File waveform
 ├── build/                     # File sinh ra (ignore khi commit)
 ├── tools/                     # Tool hỗ trợ
 ├── README.md                  # Hướng dẫn project
