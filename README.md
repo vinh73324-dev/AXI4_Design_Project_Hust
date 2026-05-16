@@ -35,7 +35,7 @@ AXI4_Design_Project_HUST/
 │   │   └── write_router.v              # Định tuyến ghi vào RAM hoặc FIFO
 │   │
 │   ├── peripheral/                     # [TV4 - An] Peripheral đơn giản
-│   │   └── fifo_peripheral.v           # FIFO dùng để mô phỏng FIXED burst
+│   │   └── fifo_peripheral.v           # FIFO (thiết kê đơn giản chỉ để xem cách FIXED BURST hoạt động)
 │   │
 │   └── top/                            # [TV1 - Vinh] Tích hợp hệ thống
 │       └── axi_system_top.v            # Nối master, slave, RAM, FIFO, interconnect
