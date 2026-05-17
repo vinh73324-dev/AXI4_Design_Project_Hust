@@ -1,4 +1,4 @@
-# Timescale chung: `1np/1ps'
+# Timescale chung: `1ns/1ps'
 # Các thành viên chú ý đến thư mục rtl/include
 
 # Cấu trúc thư mục
