@@ -1,3 +1,7 @@
+# Timescale chung: `1np/1ps'
+# Các thành viên chú ý đến thư mục rtl/include
+
+# Cấu trúc thư mục
 ```
 AXI4_Design_Project_HUST/
 ├── docs/                               # Tài liệu dự án
@@ -7,7 +11,7 @@ AXI4_Design_Project_HUST/
 │   └── presentation/                   # Slide thuyết trình
 │
 ├── rtl/                                # Mã nguồn RTL Verilog
-│   ├── include/                        # File định nghĩa dùng chung
+│   ├── include/                        # [TV1 - Vinh] File định nghĩa dùng chung
 │   │   ├── axi_defs.vh                 # DATA_WIDTH, ADDR_WIDTH, RESP, BURST...
 │   │   └── axi_memory_map.vh           # RAM_BASE, RAM_END, FIFO_DATA_ADDR...
 │   │
