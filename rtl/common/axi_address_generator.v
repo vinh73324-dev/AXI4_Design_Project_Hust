@@ -5,7 +5,7 @@
 module axi_address_generator #(
     parameter ADDR_WIDTH = `ADDR_WIDTH,
     parameter LEN_WIDTH = 8,
-    parameter SIZE_WIDTH = 3,
+    parameter SIZE_WIDTH = 3
 )(
     input  wire [ADDR_WIDTH-1:0] start_addr,
     input  wire [7:0]            axlen,
