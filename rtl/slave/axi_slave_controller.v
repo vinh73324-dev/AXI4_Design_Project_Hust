@@ -3,6 +3,11 @@
 `include "axi_memory_map.vh"
 
 
+// Module: axi_slave_controller
+
+// - Top-level AXI4 slave rút gọn.
+// - Gồm write FSM + read FSM + RAM model.
+
 module axi_slave_controller #(
     parameter ADDR_WIDTH  = `ADDR_WIDTH,
     parameter DATA_WIDTH  = 32,
@@ -51,17 +56,14 @@ module axi_slave_controller #(
     input  wire                   RREADY
 );
 
-    wire                   mem_write_en;
-    wire [ADDR_WIDTH-1:0]  mem_write_addr;
-    wire [DATA_WIDTH-1:0]  mem_write_data;
-    wire [STRB_WIDTH-1:0]  mem_write_strb;
+    wire                  mem_write_en;
+    wire [ADDR_WIDTH-1:0] mem_write_addr;
+    wire [DATA_WIDTH-1:0] mem_write_data;
+    wire [STRB_WIDTH-1:0] mem_write_strb;
 
-    wire [ADDR_WIDTH-1:0]  mem_read_addr;
-    wire [DATA_WIDTH-1:0]  mem_read_data;
+    wire [ADDR_WIDTH-1:0] mem_read_addr;
+    wire [DATA_WIDTH-1:0] mem_read_data;
 
-
-    
-    // Write FS
     axi_slave_write_fsm #(
         .ADDR_WIDTH  (ADDR_WIDTH),
         .DATA_WIDTH  (DATA_WIDTH),
@@ -97,9 +99,6 @@ module axi_slave_controller #(
         .mem_write_strb (mem_write_strb)
     );
 
-
-
-    // Read FSM
     axi_slave_read_fsm #(
         .ADDR_WIDTH  (ADDR_WIDTH),
         .DATA_WIDTH  (DATA_WIDTH),
@@ -128,9 +127,6 @@ module axi_slave_controller #(
         .mem_read_data (mem_read_data)
     );
 
-
-    
-    // RAM Model
     memory_model #(
         .DATA_WIDTH (DATA_WIDTH),
         .ADDR_WIDTH (ADDR_WIDTH),
