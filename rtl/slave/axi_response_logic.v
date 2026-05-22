@@ -2,8 +2,6 @@
 `include "axi_defs.vh"
 `include "axi_memory_map.vh"
 
-// Response logic cho AXI slave rút gọn.
-// Nhiệm vụ:
 // - Kiểm tra địa chỉ thuộc RAM hay FIFO
 // - Nếu địa chỉ hợp lệ và burst hợp lệ -> OKAY
 // - Nếu burst reserved -> SLVERR
