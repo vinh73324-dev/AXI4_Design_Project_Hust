@@ -1,157 +1,159 @@
 `timescale 1ns/1ps
 `include "axi_defs.vh"
+`include "axi_memory_map.vh"
 
-// Simplified AXI4 write slave FSM: AW -> W beats -> B response.
-module axi_slave_write_fsm #(
-    parameter ID_WIDTH   = `AXI_ID_WIDTH,
-    parameter ADDR_WIDTH = `AXI_ADDR_WIDTH,
-    parameter DATA_WIDTH = `AXI_DATA_WIDTH,
-    parameter STRB_WIDTH = DATA_WIDTH/8
+
+// Flow: AR handshake -> chuẩn bị địa chỉ -> trả RDATA từng beat.
+module axi_slave_read_fsm #(
+    parameter ADDR_WIDTH  = `ADDR_WIDTH,
+    parameter DATA_WIDTH  = 32,
+    parameter LEN_WIDTH   = 8,
+    parameter SIZE_WIDTH  = 3,
+    parameter BURST_WIDTH = 2,
+    parameter RESP_WIDTH  = 2
 )(
-    input  wire                  clk,
-    input  wire                  rst_n,
+    input  wire                   clk,
+    input  wire                   rst_n,
 
-    input  wire [ID_WIDTH-1:0]   awid,
-    input  wire [ADDR_WIDTH-1:0] awaddr,
-    input  wire [7:0]            awlen,
-    input  wire [2:0]            awsize,
-    input  wire [1:0]            awburst,
-    input  wire                  awvalid,
-    output reg                   awready,
+    // Read Address Channel
+    input  wire [ADDR_WIDTH-1:0]  araddr,
+    input  wire [LEN_WIDTH-1:0]   arlen,
+    input  wire [SIZE_WIDTH-1:0]  arsize,
+    input  wire [BURST_WIDTH-1:0] arburst,
+    input  wire                   arvalid,
+    output reg                    arready,
 
-    input  wire [DATA_WIDTH-1:0] wdata,
-    input  wire [STRB_WIDTH-1:0] wstrb,
-    input  wire                  wlast,
-    input  wire                  wvalid,
-    output reg                   wready,
+    // Read Data Channel
+    output reg  [DATA_WIDTH-1:0]  rdata,
+    output reg  [RESP_WIDTH-1:0]  rresp,
+    output reg                    rlast,
+    output reg                    rvalid,
+    input  wire                   rready,
 
-    output reg  [ID_WIDTH-1:0]   bid,
-    output reg  [1:0]            bresp,
-    output reg                   bvalid,
-    input  wire                  bready,
-
-    output reg                   mem_write_en,
-    output wire [ADDR_WIDTH-1:0] mem_write_addr,
-    output reg  [DATA_WIDTH-1:0] mem_write_data,
-    output reg  [STRB_WIDTH-1:0] mem_write_strb
+    // Memory interface
+    output wire [ADDR_WIDTH-1:0]  mem_read_addr,
+    input  wire [DATA_WIDTH-1:0]  mem_read_data
 );
-    localparam S_IDLE  = 2'd0;
-    localparam S_WRITE = 2'd1;
-    localparam S_RESP  = 2'd2;
+
+    localparam S_IDLE = 2'd0;
+    localparam S_PREP = 2'd1;
+    localparam S_SEND = 2'd2;
 
     reg [1:0] state;
 
-    reg [ID_WIDTH-1:0]   awid_reg;
-    reg [ADDR_WIDTH-1:0] awaddr_reg;
-    reg [7:0]            awlen_reg;
-    reg [2:0]            awsize_reg;
-    reg [1:0]            awburst_reg;
-    reg [1:0]            awresp_reg;
+    reg [ADDR_WIDTH-1:0]  araddr_reg;
+    reg [LEN_WIDTH-1:0]   arlen_reg;
+    reg [SIZE_WIDTH-1:0]  arsize_reg;
+    reg [BURST_WIDTH-1:0] arburst_reg;
+    reg [RESP_WIDTH-1:0]  arresp_reg;
+    reg [LEN_WIDTH-1:0]   beat_index;
 
-    wire [7:0] beat_index;
-    wire       last_beat;
-    wire       counter_active;
-    wire       start_counter;
-    wire       advance_counter;
     wire [ADDR_WIDTH-1:0] lower_boundary_unused;
     wire [ADDR_WIDTH-1:0] upper_boundary_unused;
 
-    assign start_counter   = awvalid && awready;
-    assign advance_counter = wvalid && wready;
-
-    axi_beat_counter #(.LEN_WIDTH(8)) u_write_counter (
-        .clk(clk),
-        .rst_n(rst_n),
-        .start(start_counter),
-        .advance(advance_counter),
-        .axlen(awlen_reg),
-        .beat_index(beat_index),
-        .first_beat(),
-        .last_beat(last_beat),
-        .active(counter_active),
-        .done_pulse()
+    // Tạo địa chỉ đọc cho từng beat.
+    axi_address_generator #(
+        .ADDR_WIDTH  (ADDR_WIDTH),
+        .LEN_WIDTH   (LEN_WIDTH),
+        .SIZE_WIDTH  (SIZE_WIDTH),
+        .BURST_WIDTH (BURST_WIDTH)
+    ) u_read_addr_gen (
+        .start_addr     (araddr_reg),
+        .axlen          (arlen_reg),
+        .axsize         (arsize_reg),
+        .axburst        (arburst_reg),
+        .beat_index     (beat_index),
+        .current_addr   (mem_read_addr),
+        .lower_boundary (lower_boundary_unused),
+        .upper_boundary (upper_boundary_unused)
     );
 
-    axi_address_generator #(.ADDR_WIDTH(ADDR_WIDTH)) u_write_addr_gen (
-        .start_addr(awaddr_reg),
-        .axlen(awlen_reg),
-        .axsize(awsize_reg),
-        .axburst(awburst_reg),
-        .beat_index(beat_index),
-        .current_addr(mem_write_addr),
-        .lower_boundary(lower_boundary_unused),
-        .upper_boundary(upper_boundary_unused)
-    );
-
-    wire [1:0] resp_calc;
+    wire [RESP_WIDTH-1:0] resp_calc;
     wire addr_is_ram;
     wire addr_is_fifo;
 
-    axi_response_logic #(.ADDR_WIDTH(ADDR_WIDTH)) u_resp_logic (
-        .addr(awaddr),
-        .axburst(awburst),
-        .axlen(awlen),
-        .resp(resp_calc),
-        .addr_is_ram(addr_is_ram),
-        .addr_is_fifo(addr_is_fifo)
+    
+    // Kiểm tra địa chỉ đọc hợp lệ hay không.
+    axi_response_logic #(
+        .ADDR_WIDTH  (ADDR_WIDTH),
+        .BURST_WIDTH (BURST_WIDTH),
+        .RESP_WIDTH  (RESP_WIDTH)
+    ) u_resp_logic (
+        .addr         (araddr),
+        .axburst      (arburst),
+        .resp         (resp_calc),
+        .addr_is_ram  (addr_is_ram),
+        .addr_is_fifo (addr_is_fifo)
     );
 
     always @(*) begin
-        awready      = (state == S_IDLE);
-        wready       = (state == S_WRITE);
-        mem_write_en = (state == S_WRITE) && wvalid && wready && (awresp_reg == `AXI_RESP_OKAY);
-        mem_write_data = wdata;
-        mem_write_strb = wstrb;
+        arready = (state == S_IDLE);
     end
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state       <= S_IDLE;
-            awid_reg    <= {ID_WIDTH{1'b0}};
-            awaddr_reg  <= {ADDR_WIDTH{1'b0}};
-            awlen_reg   <= 8'd0;
-            awsize_reg  <= 3'd0;
-            awburst_reg <= 2'd0;
-            awresp_reg  <= `AXI_RESP_OKAY;
-            bid         <= {ID_WIDTH{1'b0}};
-            bresp       <= `AXI_RESP_OKAY;
-            bvalid      <= 1'b0;
+            araddr_reg  <= {ADDR_WIDTH{1'b0}};
+            arlen_reg   <= {LEN_WIDTH{1'b0}};
+            arsize_reg  <= {SIZE_WIDTH{1'b0}};
+            arburst_reg <= {BURST_WIDTH{1'b0}};
+            arresp_reg  <= `AXI_RESP_OKAY;
+            beat_index  <= {LEN_WIDTH{1'b0}};
+
+            rdata       <= {DATA_WIDTH{1'b0}};
+            rresp       <= `AXI_RESP_OKAY;
+            rlast       <= 1'b0;
+            rvalid      <= 1'b0;
         end else begin
             case (state)
+
+                // Chờ ARVALID từ master.
                 S_IDLE: begin
-                    bvalid <= 1'b0;
-                    if (awvalid && awready) begin
-                        awid_reg    <= awid;
-                        awaddr_reg  <= awaddr;
-                        awlen_reg   <= awlen;
-                        awsize_reg  <= awsize;
-                        awburst_reg <= awburst;
-                        awresp_reg  <= resp_calc;
-                        state       <= S_WRITE;
+                    rvalid     <= 1'b0;
+                    rlast      <= 1'b0;
+                    beat_index <= {LEN_WIDTH{1'b0}};
+
+                    if (arvalid && arready) begin
+                        araddr_reg  <= araddr;
+                        arlen_reg   <= arlen;
+                        arsize_reg  <= arsize;
+                        arburst_reg <= arburst;
+                        arresp_reg  <= resp_calc;
+                        state       <= S_PREP;
                     end
                 end
 
-                S_WRITE: begin
-                    if (wvalid && wready) begin
-                        // End on expected last beat. WLAST mismatch becomes SLVERR.
-                        if (last_beat) begin
-                            bid    <= awid_reg;
-                            bresp  <= (wlast) ? awresp_reg : `AXI_RESP_SLVERR;
-                            bvalid <= 1'b1;
-                            state  <= S_RESP;
+                // Chờ mem_read_addr ổn định rồi lấy mem_read_data.
+                S_PREP: begin
+                    rdata  <= mem_read_data;
+                    rresp  <= arresp_reg;
+                    rlast  <= (beat_index == arlen_reg);
+                    rvalid <= 1'b1;
+                    state  <= S_SEND;
+                end
+
+                // Đợi master nhận RDATA bằng RREADY.
+                S_SEND: begin
+                    if (rvalid && rready) begin
+                        if (beat_index == arlen_reg) begin
+                            rvalid <= 1'b0;
+                            rlast  <= 1'b0;
+                            state  <= S_IDLE;
+                        end else begin
+                            beat_index <= beat_index + {{(LEN_WIDTH-1){1'b0}}, 1'b1};
+                            rvalid     <= 1'b0;
+                            rlast      <= 1'b0;
+                            state      <= S_PREP;
                         end
                     end
                 end
 
-                S_RESP: begin
-                    if (bvalid && bready) begin
-                        bvalid <= 1'b0;
-                        state  <= S_IDLE;
-                    end
+                default: begin
+                    state <= S_IDLE;
                 end
 
-                default: state <= S_IDLE;
             endcase
         end
     end
+
 endmodule
