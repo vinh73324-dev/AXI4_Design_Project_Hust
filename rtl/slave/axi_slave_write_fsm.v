@@ -56,6 +56,7 @@ module axi_slave_write_fsm #(
     reg [SIZE_WIDTH-1:0]  awsize_reg;
     reg [BURST_WIDTH-1:0] awburst_reg;
     reg [RESP_WIDTH-1:0]  awresp_reg;
+    reg                   addr_is_ram_reg;
 
     wire [LEN_WIDTH-1:0]  beat_index;
     wire                  last_beat;
@@ -125,7 +126,7 @@ module axi_slave_write_fsm #(
                          wvalid &&
                          wready &&
                          (awresp_reg == `AXI_RESP_OKAY) &&
-                         addr_is_ram;
+                         addr_is_ram_reg;
 
         mem_write_data = wdata;
         mem_write_strb = wstrb;
@@ -133,14 +134,15 @@ module axi_slave_write_fsm #(
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            state       <= S_IDLE;
-            awaddr_reg  <= {ADDR_WIDTH{1'b0}};
-            awlen_reg   <= {LEN_WIDTH{1'b0}};
-            awsize_reg  <= {SIZE_WIDTH{1'b0}};
-            awburst_reg <= {BURST_WIDTH{1'b0}};
-            awresp_reg  <= `AXI_RESP_OKAY;
-            bresp       <= `AXI_RESP_OKAY;
-            bvalid      <= 1'b0;
+            state           <= S_IDLE;
+            awaddr_reg      <= {ADDR_WIDTH{1'b0}};
+            awlen_reg       <= {LEN_WIDTH{1'b0}};
+            awsize_reg      <= {SIZE_WIDTH{1'b0}};
+            awburst_reg     <= {BURST_WIDTH{1'b0}};
+            awresp_reg      <= `AXI_RESP_OKAY;
+            addr_is_ram_reg <= 1'b0;
+            bresp           <= `AXI_RESP_OKAY;
+            bvalid          <= 1'b0;
         end else begin
             case (state)
 
@@ -148,12 +150,13 @@ module axi_slave_write_fsm #(
                     bvalid <= 1'b0;
 
                     if (awvalid && awready) begin
-                        awaddr_reg  <= awaddr;
-                        awlen_reg   <= awlen;
-                        awsize_reg  <= awsize;
-                        awburst_reg <= awburst;
-                        awresp_reg  <= resp_calc;
-                        state       <= S_WRITE;
+                        awaddr_reg      <= awaddr;
+                        awlen_reg       <= awlen;
+                        awsize_reg      <= awsize;
+                        awburst_reg     <= awburst;
+                        awresp_reg      <= resp_calc;
+                        addr_is_ram_reg <= addr_is_ram;
+                        state           <= S_WRITE;
                     end
                 end
 
