@@ -24,27 +24,27 @@ module read_data_mux #(
     output wire                  fifo_rready,
 
     // Tín hiệu trả về Master
-    input  reg  [DATA_WIDTH-1:0] master_rdata,
-    input  reg  [1:0]            master_rresp,
-    input  reg                   master_rlast,
-    input  reg                   master_rvalid,
-    output wire                  master_rready
+    output reg  [DATA_WIDTH-1:0] master_rdata,
+    output reg  [1:0]            master_rresp,
+    output reg                   master_rlast,
+    output reg                   master_rvalid,
+    input  wire                  master_rready
 
 );
 
     // Quyết định Master nhận tín hiệu từ slave nào
     always @(*) begin
-        if (fifo_ram) begin
-            master_rdata  = fifo_rdata
-            master_rresp  = fifo_rresp
-            master_rlast  = fifo_rlast
-            master_rvalid = fifo_valid
+        if (sel_fifo) begin
+            master_rdata  = fifo_rdata;
+            master_rresp  = fifo_rresp;
+            master_rlast  = fifo_rlast;
+            master_rvalid = fifo_valid;
         end else begin
             // Mặc đinh nối với RAM
-            master_rdata  = ram_rdata
-            master_rresp  = ram_rresp
-            master_rlast  = ram_rlast
-            master_rvalid = ram_valid        
+            master_rdata  = ram_rdata;
+            master_rresp  = ram_rresp;
+            master_rlast  = ram_rlast;
+            master_rvalid = ram_valid;
         end
     end
 

@@ -11,7 +11,7 @@ module address_decoder #(
 
     output reg                  sel_ram,
     output reg                  sel_fifo,
-    output reg                  sel_error,
+    output reg                  sel_error
 );
 
     always @(*) begin
