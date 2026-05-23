@@ -18,9 +18,9 @@ module address_decoder #(
         sel_ram     = 1'b0;
         sel_fifo    = 1'b0;
         sel_error   = 1'b0;
-        if (addr_in >= RAM_BASE_ADDR && addr_in <= RAM_HIGH_ADDR) begin
-            sel_ram = 1'b1
-        end else if (addr_in >= FIFO_BASE_ADDR && addr_in <= FIFO_HIGH_ADDR) begin
+        if (addr_in >= `RAM_BASE_ADDR && addr_in <= `RAM_HIGH_ADDR) begin
+            sel_ram = 1'b1;
+        end else if (addr_in >= `FIFO_BASE_ADDR && addr_in <= `FIFO_HIGH_ADDR) begin
             sel_fifo = 1'b1;
         end else begin
             sel_error = 1'b1;
