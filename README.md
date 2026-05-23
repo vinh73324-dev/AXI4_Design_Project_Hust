@@ -38,7 +38,7 @@ AXI4_Design_Project_HUST/
 │   │   ├── read_data_mux.v             # Chọn dữ liệu đọc trả về RDATA
 │   │   └── write_router.v              # Định tuyến ghi vào RAM hoặc FIFO
 │   │
-│   ├── peripheral/                     # [TV4 - An] Peripheral đơn giản
+│   ├── peripheral/                     # [TV1 - Vinh] Peripheral đơn giản
 │   │   └── fifo_peripheral.v           # FIFO (thiết kê đơn giản chỉ để xem cách FIXED BURST hoạt động)
 │   │
 │   └── top/                            # [TV1 - Vinh] Tích hợp hệ thống
@@ -46,7 +46,7 @@ AXI4_Design_Project_HUST/
 │
 ├── sim/                                # [TV4 - An] Môi trường mô phỏng rút gọn
 │   ├── tb/
-│   │   └── tb_system_top.sv            # Testbench duy nhất cho toàn hệ thống
+│   │   └── tb_system_top.v            # Testbench duy nhất cho toàn hệ thống
 │   │
 │   ├── scripts/
 │   │   ├── compile.do                  # Compile RTL + testbench
