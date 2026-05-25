@@ -22,46 +22,40 @@ add wave     tb_system_top/resp
 
 # ---- AW Channel ----
 add wave -divider "AW Channel"
-add wave -hex tb_system_top/dut/AWID
-add wave -hex tb_system_top/dut/AWADDR
-add wave -hex tb_system_top/dut/AWLEN
-add wave     tb_system_top/dut/AWSIZE
-add wave     tb_system_top/dut/AWBURST
-add wave     tb_system_top/dut/AWVALID
-add wave     tb_system_top/dut/AWREADY
+add wave -hex tb_system_top/dut/m_awaddr
+add wave -hex tb_system_top/dut/m_awlen
+add wave     tb_system_top/dut/m_awsize
+add wave     tb_system_top/dut/m_awburst
+add wave     tb_system_top/dut/m_awvalid
+add wave     tb_system_top/dut/m_awready
 
 # ---- W Channel ----
 add wave -divider "W Channel"
-add wave -hex tb_system_top/dut/WDATA
-add wave -hex tb_system_top/dut/WSTRB
-add wave     tb_system_top/dut/WLAST
-add wave     tb_system_top/dut/WVALID
-add wave     tb_system_top/dut/WREADY
+add wave -hex tb_system_top/dut/m_wdata
+add wave -hex tb_system_top/dut/m_wstrb
+add wave     tb_system_top/dut/m_wlast
+add wave     tb_system_top/dut/m_wvalid
+add wave     tb_system_top/dut/m_wready
 
 # ---- B Channel ----
 add wave -divider "B Channel"
-add wave -hex tb_system_top/dut/BID
-add wave     tb_system_top/dut/BRESP
-add wave     tb_system_top/dut/BVALID
-add wave     tb_system_top/dut/BREADY
+add wave     tb_system_top/dut/m_bresp
+add wave     tb_system_top/dut/m_bvalid
+add wave     tb_system_top/dut/m_bready
 
 # ---- AR Channel ----
 add wave -divider "AR Channel"
-add wave -hex tb_system_top/dut/ARID
-add wave -hex tb_system_top/dut/ARADDR
-add wave -hex tb_system_top/dut/ARLEN
-add wave     tb_system_top/dut/ARSIZE
-add wave     tb_system_top/dut/ARBURST
-add wave     tb_system_top/dut/ARVALID
-add wave     tb_system_top/dut/ARREADY
+add wave -hex tb_system_top/dut/m_araddr
+add wave -hex tb_system_top/dut/m_arlen
+add wave     tb_system_top/dut/m_arsize
+add wave     tb_system_top/dut/m_arburst
+add wave     tb_system_top/dut/m_arvalid
+add wave     tb_system_top/dut/m_arready
 
 # ---- R Channel ----
 add wave -divider "R Channel"
-add wave -hex tb_system_top/dut/RID
-add wave -hex tb_system_top/dut/RDATA
-add wave     tb_system_top/dut/RRESP
-add wave     tb_system_top/dut/RLAST
-add wave     tb_system_top/dut/RVALID
-add wave     tb_system_top/dut/RREADY
-
-run -all
+add wave -hex tb_system_top/dut/m_rdata
+add wave     tb_system_top/dut/m_rresp
+add wave     tb_system_top/dut/m_rlast
+add wave     tb_system_top/dut/m_rvalid
+add wave     tb_system_top/dut/m_rready
