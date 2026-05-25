@@ -1,0 +1,24 @@
+# ==========================================
+# AXI4 Project Git Ignore Configuration
+# ==========================================
+
+# Ignore build directory contents but keep the directory itself via .gitkeep
+build/*
+!build/.gitkeep
+
+# Ignore ModelSim / QuestaSim generated files
+work/
+_info
+transcript
+modelsim.ini
+vsim.wlf
+vsim_stacktrace.vstf
+
+# Ignore Icarus Verilog / GTKWave / general wave dump files
+*.vcd
+*.evcd
+*.fsdb
+*.shm
+*.key
+*.log
+sim.vvp

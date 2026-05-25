@@ -266,7 +266,7 @@ module tb_system_top;
     integer errors;
 
     initial begin
-        $dumpfile("tb_system_top.vcd");
+        $dumpfile("build/tb_system_top.vcd");
         $dumpvars(0, tb_system_top);
 
         errors = 0;

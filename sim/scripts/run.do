@@ -8,11 +8,12 @@
 # 1. Close any active simulation
 quit -sim
 
-# 2. Create and map the work library safely
+# 2. Create and map the work library safely inside the build directory
 # If it already exists, we compile into it directly to avoid locked directory errors
-if {![file exists work]} {
-    vlib work
-    vmap work work
+if {![file exists build/work]} {
+    file mkdir build
+    vlib build/work
+    vmap work build/work
 }
 
 # 3. Compile include files and all RTL source files from compile.do list
@@ -23,9 +24,9 @@ vlog -sv -work work +incdir+rtl/include -f sim/scripts/compile.do
 echo "INFO: Compiling top-level testbench..."
 vlog -sv -work work +incdir+rtl/include sim/tb/tb_system_top.v
 
-# 5. Start simulation with optimization arguments
+# 5. Start simulation with optimization arguments and direct WLF to build directory
 echo "INFO: Starting simulation..."
-vsim -voptargs="+acc" work.tb_system_top
+vsim -voptargs="+acc" -wlf build/vsim.wlf work.tb_system_top
 
 # 6. Load wave configurations
 if [file exists sim/scripts/wave.do] {
