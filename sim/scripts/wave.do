@@ -1,7 +1,5 @@
-# wave.do – GTKWave signal group definitions
-# Open with: gtkwave build/tb_system_top.vcd sim/scripts/wave.do
-#
-# Usage: gtkwave build/tb_system_top.vcd -S sim/scripts/wave.do
+# wave.do – ModelSim / QuestaSim Waveform Configuration
+# This script adds signals to the wave window during ModelSim/QuestaSim simulation.
 
 # ---- Clock & Reset ----
 add wave -divider "Clock & Reset"

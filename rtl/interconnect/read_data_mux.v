@@ -39,12 +39,17 @@ module read_data_mux #(
             master_rresp  = fifo_rresp;
             master_rlast  = fifo_rlast;
             master_rvalid = fifo_valid;
-        end else begin
-            // Mặc đinh nối với RAM
+        end else if (sel_ram) begin
             master_rdata  = ram_rdata;
             master_rresp  = ram_rresp;
             master_rlast  = ram_rlast;
             master_rvalid = ram_valid;
+        end else begin
+            // Địa chỉ đọc không hợp lệ -> Phản hồi DECERR (3)
+            master_rdata  = {DATA_WIDTH{1'b0}};
+            master_rresp  = 2'b11; // DECERR
+            master_rlast  = 1'b1;  // Hoàn thành ngay lập tức trong 1 beat
+            master_rvalid = 1'b1;  // Báo dữ liệu hợp lệ (phản hồi lỗi)
         end
     end
 

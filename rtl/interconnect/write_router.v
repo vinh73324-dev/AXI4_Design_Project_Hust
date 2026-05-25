@@ -79,8 +79,8 @@ module write_router #(
     assign fifo_awburst = master_awburst;
     assign fifo_awvalid = sel_fifo ? master_awvalid : 1'b0;
     
-    // Chọn tín hiệu AWREADY trả về Master
-    assign master_awready = sel_fifo ? fifo_awready : (sel_ram ? ram_awready : 1'b0);
+    // Chọn tín hiệu AWREADY trả về Master (tự phản hồi sẵn sàng nếu địa chỉ lỗi)
+    assign master_awready = sel_fifo ? fifo_awready : (sel_ram ? ram_awready : master_awvalid);
     
     // Phát tín hiệu W tới Slave tương ứng
     assign ram_wdata  = master_wdata;
@@ -93,17 +93,21 @@ module write_router #(
     assign fifo_wlast  = master_wlast;
     assign fifo_wvalid = sel_fifo ? master_wvalid : 1'b0;
     
-    // Chọn tín hiệu WREADY trả về Master
-    assign master_wready = sel_fifo ? fifo_wready : (sel_ram ? ram_wready : 1'b0);
+    // Chọn tín hiệu WREADY trả về Master (tự phản hồi sẵn sàng nếu địa chỉ lỗi)
+    assign master_wready = sel_fifo ? fifo_wready : (sel_ram ? ram_wready : master_wvalid);
     
     // Chọn tín hiệu B từ Slave tương ứng
     always @(*) begin
         if (sel_fifo) begin
             master_bresp  = fifo_bresp;
             master_bvalid = fifo_bvalid;
-        end else begin
+        end else if (sel_ram) begin
             master_bresp  = ram_bresp;
             master_bvalid = ram_bvalid;
+        end else begin
+            // Địa chỉ không hợp lệ -> Phản hồi DECERR (3)
+            master_bresp  = 2'b11; // DECERR
+            master_bvalid = master_bready;
         end
     end
     

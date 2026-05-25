@@ -117,7 +117,7 @@ module axi_system_top #(
     assign fifo_arburst = m_arburst;
     assign fifo_arvalid = ar_sel_fifo ? m_arvalid : 1'b0;
     
-    assign m_arready = ar_sel_fifo ? fifo_arready : (ar_sel_ram ? ram_arready : 1'b0);
+    assign m_arready = ar_sel_fifo ? fifo_arready : (ar_sel_ram ? ram_arready : m_arvalid);
 
     read_data_mux #(.DATA_WIDTH(DATA_WIDTH)) u_r_mux (
         .sel_ram(ar_sel_ram), .sel_fifo(ar_sel_fifo),

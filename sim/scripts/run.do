@@ -1,11 +1,40 @@
-# run.do – Run simulation with Icarus Verilog (vvp)
-# Usage (from project root):
-#   vvp build/sim.vvp
-#
-# Or with plusargs for specific test:
-#   vvp build/sim.vvp +test=write_read_verify
+# run.do – ModelSim / QuestaSim simulation script
+# Usage:
+#   Open ModelSim/QuestaSim, change directory (cd) to the project root:
+#     cd {C:/Users/acer/OneDrive/Documents/9.KTMT/AXI4_Design_Project_Hust}
+#   Execute the script:
+#     do sim/scripts/run.do
 
-# Typical invocation:
-#   vvp build/sim.vvp 2>&1 | tee build/sim.log
+# 1. Close any active simulation
+quit -sim
 
-vvp build/sim.vvp
+# 2. Create and map the work library
+if [file exists work] {
+    vdel -all
+}
+vlib work
+vmap work work
+
+# 3. Compile include files and all RTL source files from compile.do list
+echo "[INFO] Compiling RTL source files..."
+vlog -work work +incdir+rtl/include -f sim/scripts/compile.do
+
+# 4. Compile the top-level testbench
+echo "[INFO] Compiling top-level testbench..."
+vlog -work work +incdir+rtl/include sim/tb/tb_system_top.v
+
+# 5. Start simulation with optimization arguments
+echo "[INFO] Starting simulation..."
+vsim -voptargs="+acc" work.tb_system_top
+
+# 6. Load wave configurations
+if [file exists sim/scripts/wave.do] {
+    echo "[INFO] Loading wave configurations from wave.do..."
+    do sim/scripts/wave.do
+} else {
+    echo "[WARNING] wave.do not found. No waves loaded."
+}
+
+# 7. Run the simulation to the end
+echo "[INFO] Running simulation..."
+run -all

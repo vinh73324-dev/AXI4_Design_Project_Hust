@@ -45,7 +45,7 @@ module fifo_peripheral #(
     output reg                    arready,
     
     // Kênh R
-    output reg  [DATA_WIDTH-1:0]  rdata,
+    output wire [DATA_WIDTH-1:0]  rdata,
     output reg  [1:0]             rresp,
     output reg                    rlast,
     output reg                    rvalid,
@@ -142,7 +142,6 @@ module fifo_peripheral #(
                 R_DATA: begin
                     if (!empty) begin
                         rvalid <= 1'b1;
-                        rdata  <= fifo_mem[rd_ptr];
                         rlast  <= (r_beat_cnt == r_len_reg);
                         
                         if (rvalid && rready) begin
@@ -174,5 +173,8 @@ module fifo_peripheral #(
             end
         end
     end
+
+    // Gán dữ liệu đọc combinational để tránh trễ 1 chu kỳ clock
+    assign rdata = fifo_mem[rd_ptr];
 
 endmodule

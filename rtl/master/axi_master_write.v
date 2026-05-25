@@ -68,6 +68,7 @@ module axi_master_write #(
         if (!resetn) begin
             state <= IDLE;
             beat_cnt <= 8'd0;
+            write_resp <= `AXI_RESP_OKAY;
         end else begin
             state <= next_state;
             
@@ -77,6 +78,10 @@ module axi_master_write #(
                 if (beat_cnt < burst_len) begin
                     beat_cnt <= beat_cnt + 1'b1;
                 end
+            end
+            
+            if (state == WAIT_RESP && bvalid && bready) begin
+                write_resp <= bresp;
             end
         end
     end
@@ -98,7 +103,6 @@ module axi_master_write #(
         
         bready  = 1'b0;
         write_done = 1'b0;
-        write_resp = `AXI_RESP_OKAY;
         
         case (state)
             IDLE: begin
@@ -128,7 +132,6 @@ module axi_master_write #(
             WAIT_RESP: begin
                 bready = 1'b1;
                 if (bvalid && bready) begin
-                    write_resp = bresp;
                     write_done = 1'b1;
                     next_state = IDLE;
                 end
