@@ -9,12 +9,14 @@
 quit -sim
 
 # 2. Create and map the work library safely inside the build directory
-# If it already exists, we compile into it directly to avoid locked directory errors
-if {![file exists build/work]} {
+if {![file exists build]} {
     file mkdir build
-    vlib build/work
-    vmap work build/work
 }
+if {![file exists build/work]} {
+    vlib build/work
+}
+vmap work build/work
+
 
 # 3. Compile include files and all RTL source files from compile.do list
 echo "INFO: Compiling RTL source files..."
