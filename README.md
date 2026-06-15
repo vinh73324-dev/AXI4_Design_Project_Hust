@@ -69,3 +69,18 @@ AXI4_Design_Project_HUST/
 ├── Limit.md                            # Mô tả giới hạn và quy chuẩn của thiết kế
 └── README.md                           # Hướng dẫn project và cấu trúc thư mục
 ```
+
+## Hướng dẫn chạy mô phỏng bằng Vivado
+
+Chạy các lệnh sau từ **thư mục gốc (project root)** để biên dịch và mô phỏng. Toàn bộ file rác và log sẽ tự động được gom vào thư mục `build/`.
+
+### 1. Biên dịch và Chạy mô phỏng (Batch Mode)
+Chạy toàn bộ luồng mô phỏng (xvlog -> xelab -> xsim) và xuất kết quả:
+```bash
+vivado -mode batch -source sim/scripts/run.tcl -log build/vivado.log -journal build/vivado.jou
+```
+### 2. Xem dạng sóng (Waveform GUI)
+Mở giao diện đồ họa Vivado để xem dạng sóng đã lưu sau khi chạy mô phỏng:
+```bash
+vivado -mode gui -wdb build/tb_system_top.wdb
+```
