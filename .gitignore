@@ -22,3 +22,7 @@ vsim_stacktrace.vstf
 *.key
 *.log
 sim.vvp
+
+# Ignore Vivado journal and playback files
+*.jou
+*.pb
