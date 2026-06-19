@@ -3,21 +3,21 @@
 module tb_system_top;
 
     //----------------------------------------------------------
-    // Parameters
+    // Tham số cấu hình
     //----------------------------------------------------------
     parameter ADDR_WIDTH = 32;
     parameter DATA_WIDTH = 32;
 
     //----------------------------------------------------------
-    // AXI burst type constants (self-documenting)
+    // Hằng số loại burst AXI (tự giải thích)
     //----------------------------------------------------------
-    localparam [2:0] SIZE_4B    = 3'b010;   // 4 bytes per beat
+    localparam [2:0] SIZE_4B    = 3'b010;   // 4 byte cho mỗi beat
     localparam [1:0] BURST_FIXED = 2'b00;
     localparam [1:0] BURST_INCR  = 2'b01;
     localparam [1:0] BURST_WRAP  = 2'b10;
 
     //----------------------------------------------------------
-    // DUT signals  (C4 fix: reg/wire instead of logic)
+    // Tín hiệu DUT (Sửa lỗi C4: dùng reg/wire thay vì logic)
     //----------------------------------------------------------
     reg                      clk;
     reg                      rst_n;
@@ -33,62 +33,62 @@ module tb_system_top;
     wire [DATA_WIDTH-1:0]    rdata;
     wire [1:0]               resp;
 
-    // C2 fix: connect the two outputs the old TB was missing
-    wire                     wdata_next;     // master asks for next beat data
-    wire                     rdata_valid;    // master indicates valid read data
+    // Sửa lỗi C2: kết nối hai đầu ra mà TB cũ bị thiếu
+    wire                     wdata_next;     // master yêu cầu dữ liệu cho beat tiếp theo
+    wire                     rdata_valid;    // master chỉ báo dữ liệu đọc hợp lệ
 
     //----------------------------------------------------------
-    // DUT instantiation
-    //   C1 fix: use actual port names from axi_system_top
-    //   C3 fix: only override ADDR_WIDTH and DATA_WIDTH
+    // Khởi tạo DUT
+    //   Sửa lỗi C1: sử dụng tên cổng thực tế từ axi_system_top
+    //   Sửa lỗi C3: chỉ ghi đè ADDR_WIDTH và DATA_WIDTH
     //----------------------------------------------------------
     axi_system_top #(
         .ADDR_WIDTH (ADDR_WIDTH),
         .DATA_WIDTH (DATA_WIDTH)
     ) dut (
         .clk              (clk),
-        .resetn           (rst_n),           // C1: was .rst_n
-        .user_start       (start),           // C1: was .start
-        .user_is_write    (op_write),        // C1: was .op_write
-        .user_addr        (addr),            // C1: was .addr
-        .user_len         (burst_len),       // C1: was .burst_len
-        .user_size        (burst_size),      // C1: was .burst_size
-        .user_burst       (burst_type),      // C1: was .burst_type
-        .user_wdata       (wdata),           // C1: was .wdata
-        .user_wstrb       (wstrb),           // C1: was .wstrb
-        .user_wdata_next  (wdata_next),      // C2: was missing
-        .user_rdata       (rdata),           // C1: was .rdata
-        .user_rdata_valid (rdata_valid),     // C2: was missing
-        .user_done        (done),            // C1: was .done
-        .user_resp        (resp)             // C1: was .resp
+        .resetn           (rst_n),           // Sửa lỗi C1: trước đó là .rst_n
+        .user_start       (start),           // Sửa lỗi C1: trước đó là .start
+        .user_is_write    (op_write),        // Sửa lỗi C1: trước đó là .op_write
+        .user_addr        (addr),            // Sửa lỗi C1: trước đó là .addr
+        .user_len         (burst_len),       // Sửa lỗi C1: trước đó là .burst_len
+        .user_size        (burst_size),      // Sửa lỗi C1: trước đó là .burst_size
+        .user_burst       (burst_type),      // Sửa lỗi C1: trước đó là .burst_type
+        .user_wdata       (wdata),           // Sửa lỗi C1: trước đó là .wdata
+        .user_wstrb       (wstrb),           // Sửa lỗi C1: trước đó là .wstrb
+        .user_wdata_next  (wdata_next),      // Sửa lỗi C2: trước đó bị thiếu
+        .user_rdata       (rdata),           // Sửa lỗi C1: trước đó là .rdata
+        .user_rdata_valid (rdata_valid),     // Sửa lỗi C2: trước đó bị thiếu
+        .user_done        (done),            // Sửa lỗi C1: trước đó là .done
+        .user_resp        (resp)             // Sửa lỗi C1: trước đó là .resp
     );
 
     //----------------------------------------------------------
-    // Clock generation: 10 ns period (100 MHz)
+    // Bộ tạo xung nhịp: chu kỳ 10 ns (100 MHz)
     //----------------------------------------------------------
     initial clk = 1'b0;
     always #5 clk = ~clk;
 
     //----------------------------------------------------------
-    // Captured outputs — latch rdata/resp inside tasks
-    // so main block always reads stable values
+    // Các đầu ra chốt — chốt rdata/resp bên trong các tác vụ (task)
+    // để khối chính luôn đọc được các giá trị ổn định
     //----------------------------------------------------------
     reg [DATA_WIDTH-1:0] captured_rdata;
     reg [1:0]            captured_resp;
 
     //----------------------------------------------------------
-    // Burst read storage — up to 256 beats per AXI spec
+    // Bộ nhớ lưu trữ burst read — tối đa 256 beat theo đặc tả AXI
     //----------------------------------------------------------
     reg [DATA_WIDTH-1:0] rd_beat_data [0:255];
     integer              rd_beat_count;
 
     //----------------------------------------------------------
-    // Task: do_write  (single-beat write)
+    // Tác vụ (Task): do_write (ghi đơn beat)
     //
-    //   Uses blocking assignments so DUT sees values at next
-    //   clock edge.  Asserts start for exactly 1 cycle.
-    //   M3 fix: edge-sensitive wait for done instead of
-    //           level-sensitive wait(done).
+    //   Sử dụng phép gán chặn (blocking assignment) để DUT thấy các giá trị
+    //   tại sườn xung nhịp tiếp theo. Kích hoạt start trong đúng 1 chu kỳ.
+    //   Sửa lỗi M3: chờ nhạy sườn cho done thay vì
+    //               chờ nhạy mức wait(done).
     //----------------------------------------------------------
     task do_write(
         input [ADDR_WIDTH-1:0]   a,
@@ -111,7 +111,7 @@ module tb_system_top;
         @(posedge clk); #1;
         start = 1'b0;
 
-        // M3 fix: edge-sensitive wait
+        // Sửa lỗi M3: chờ nhạy sườn
         @(posedge clk);
         while (!done) @(posedge clk);
         #1;
@@ -120,15 +120,15 @@ module tb_system_top;
         $display("[WRITE] addr=0x%08h data=0x%08h strb=%04b resp=%02b",
                   a, d, s, captured_resp);
 
-        // Idle gap — give FSM time to return to IDLE
+        // Khoảng nghỉ trống — cho FSM thời gian quay lại trạng thái IDLE
         repeat(2) @(posedge clk);
     endtask
 
     //----------------------------------------------------------
-    // Task: do_read  (single-beat read)
+    // Tác vụ (Task): do_read (đọc đơn beat)
     //
-    //   Same fixes as do_write.  Captures rdata when
-    //   rdata_valid pulses (M2 partial fix for single beat).
+    //   Các sửa đổi tương tự do_write. Chốt rdata khi xung
+    //   rdata_valid nhấp nháy (sửa lỗi một phần M2 cho đơn beat).
     //----------------------------------------------------------
     task do_read(
         input [ADDR_WIDTH-1:0] a,
@@ -147,14 +147,14 @@ module tb_system_top;
         @(posedge clk); #1;
         start = 1'b0;
 
-        // Wait for rdata_valid to capture the single beat
+        // Chờ rdata_valid để bắt lấy beat đơn này
         @(posedge clk);
         while (!rdata_valid) @(posedge clk);
         captured_rdata = rdata;
         captured_resp  = resp;
 
-        // For single-beat, done fires on the same cycle as rdata_valid
-        // (rlast is asserted on the only beat).  Wait if not yet seen.
+        // Đối với đơn beat, done kích hoạt cùng chu kỳ với rdata_valid
+        // (rlast được khẳng định trên beat duy nhất). Chờ nếu chưa thấy.
         if (!done) begin
             @(posedge clk);
             while (!done) @(posedge clk);
@@ -167,17 +167,17 @@ module tb_system_top;
     endtask
 
     //----------------------------------------------------------
-    // Task: do_burst_write
+    // Tác vụ (Task): do_burst_write
     //
-    //   M1 fix: use wdata_next handshake from the master to
-    //   know when to advance wdata, instead of blindly
-    //   advancing every clock cycle.
+    //   Sửa lỗi M1: sử dụng tín hiệu bắt tay wdata_next từ master để
+    //   biết khi nào cần chuyển sang wdata tiếp theo, thay vì tăng
+    //   một cách mù quáng ở mỗi chu kỳ xung nhịp.
     //----------------------------------------------------------
     task do_burst_write(
         input [ADDR_WIDTH-1:0]   a,
         input [DATA_WIDTH-1:0]   base_data,
         input [DATA_WIDTH/8-1:0] s,
-        input [7:0]              len,         // AXI AWLEN: beats-1
+        input [7:0]              len,         // AXI AWLEN: số beat - 1
         input [2:0]              sz,
         input [1:0]              bt
     );
@@ -190,13 +190,13 @@ module tb_system_top;
         burst_len  = len;
         burst_size = sz;
         burst_type = bt;
-        wdata      = base_data;              // first beat value
+        wdata      = base_data;              // Giá trị beat đầu tiên
         start      = 1'b1;
 
         @(posedge clk); #1;
         start = 1'b0;
 
-        // M1 fix: advance data only when master consumed the current beat
+        // Sửa lỗi M1: chỉ chuyển dữ liệu khi master đã tiêu thụ beat hiện tại
         for (beat = 1; beat <= len; beat = beat + 1) begin
             @(posedge clk);
             while (!wdata_next) @(posedge clk);
@@ -204,7 +204,7 @@ module tb_system_top;
             wdata = base_data + beat;
         end
 
-        // M3 fix: edge-sensitive wait for done
+        // Sửa lỗi M3: chờ nhạy sườn cho done
         @(posedge clk);
         while (!done) @(posedge clk);
         #1;
@@ -217,10 +217,10 @@ module tb_system_top;
     endtask
 
     //----------------------------------------------------------
-    // Task: do_burst_read  (M2 fix)
+    // Tác vụ (Task): do_burst_read (Sửa lỗi M2)
     //
-    //   Captures each beat's data as user_rdata_valid pulses.
-    //   Results stored in rd_beat_data[] array.
+    //   Bắt dữ liệu của từng beat khi xung user_rdata_valid nhấp nháy.
+    //   Kết quả được lưu trong mảng rd_beat_data[].
     //----------------------------------------------------------
     task do_burst_read(
         input [ADDR_WIDTH-1:0] a,
@@ -241,7 +241,7 @@ module tb_system_top;
         @(posedge clk); #1;
         start = 1'b0;
 
-        // Capture each beat as rdata_valid fires
+        // Bắt từng beat khi rdata_valid kích hoạt
         rd_beat_count = 0;
         for (beat = 0; beat <= len; beat = beat + 1) begin
             @(posedge clk);
@@ -250,7 +250,7 @@ module tb_system_top;
             rd_beat_count = rd_beat_count + 1;
         end
 
-        // done fires on the last beat (same cycle as rlast)
+        // done kích hoạt ở beat cuối cùng (cùng chu kỳ với rlast)
         captured_rdata = rd_beat_data[len];
         captured_resp  = resp;
 
@@ -261,7 +261,7 @@ module tb_system_top;
     endtask
 
     //----------------------------------------------------------
-    // Main test sequence
+    // Chuỗi kiểm thử chính (Main test sequence)
     //----------------------------------------------------------
     integer errors;
 
@@ -272,7 +272,7 @@ module tb_system_top;
         errors = 0;
 
         //------------------------------------------------------
-        // Reset sequence
+        // Chuỗi khởi tạo Reset
         //------------------------------------------------------
         rst_n      = 1'b0;
         start      = 1'b0;
@@ -288,7 +288,7 @@ module tb_system_top;
         repeat(2) @(posedge clk);
 
         //------------------------------------------------------
-        // Test 1: Write then Read verify (single beat)
+        // Kiểm thử 1: Ghi và đọc để kiểm tra (đơn beat)
         //------------------------------------------------------
         $display("\n=== Test 1: Write/Read Verify ===");
         do_write(32'h0000_0000, 32'hDEAD_BEEF, 4'hF, 8'h0, SIZE_4B, BURST_INCR);
@@ -300,12 +300,12 @@ module tb_system_top;
         end else $display("PASS");
 
         //------------------------------------------------------
-        // Test 2: INCR Burst Write (4 beats) then Read back
+        // Kiểm thử 2: Ghi Burst INCR (4 beat) sau đó đọc lại
         //------------------------------------------------------
         $display("\n=== Test 2: INCR Burst (4 beats) ===");
         do_burst_write(32'h0000_0010, 32'hAAAA_0001, 4'hF, 8'h3, SIZE_4B, BURST_INCR);
 
-        // Read and verify each beat address individually
+        // Đọc và xác minh từng địa chỉ beat riêng lẻ
         do_read(32'h0000_0010, 8'h0, SIZE_4B, BURST_INCR);
         $display("  INCR beat0 = 0x%08h (expect 0xAAAA_0001)", captured_rdata);
         if (captured_rdata !== 32'hAAAA_0001) begin
@@ -331,40 +331,40 @@ module tb_system_top;
         end else $display("  PASS");
 
         //------------------------------------------------------
-        // Test 3: WRAP Burst (4 beats, wrap within 16-byte region)
-        //   Uses do_burst_write / do_burst_read to verify all beats
+        // Kiểm thử 3: Burst WRAP (4 beat, wrap trong vùng 16-byte)
+        //   Sử dụng do_burst_write / do_burst_read để xác minh tất cả các beat
         //------------------------------------------------------
         $display("\n=== Test 3: WRAP Burst (4 beats) ===");
         do_burst_write(32'h0000_0020, 32'hBEEF_0001, 4'hF, 8'h3, SIZE_4B, BURST_WRAP);
         do_burst_read (32'h0000_0020,                      8'h3, SIZE_4B, BURST_WRAP);
 
-        // Check beat 0
+        // Kiểm tra beat 0
         $display("  WRAP beat0 = 0x%08h (expect 0xBEEF_0001)", rd_beat_data[0]);
         if (rd_beat_data[0] !== 32'hBEEF_0001) begin
             $display("  FAIL: WRAP beat0 mismatch"); errors = errors + 1;
         end else $display("  PASS");
 
-        // Check beat 1
+        // Kiểm tra beat 1
         $display("  WRAP beat1 = 0x%08h (expect 0xBEEF_0002)", rd_beat_data[1]);
         if (rd_beat_data[1] !== 32'hBEEF_0002) begin
             $display("  FAIL: WRAP beat1 mismatch"); errors = errors + 1;
         end else $display("  PASS");
 
-        // Check beat 2
+        // Kiểm tra beat 2
         $display("  WRAP beat2 = 0x%08h (expect 0xBEEF_0003)", rd_beat_data[2]);
         if (rd_beat_data[2] !== 32'hBEEF_0003) begin
             $display("  FAIL: WRAP beat2 mismatch"); errors = errors + 1;
         end else $display("  PASS");
 
-        // Check beat 3
+        // Kiểm tra beat 3
         $display("  WRAP beat3 = 0x%08h (expect 0xBEEF_0004)", rd_beat_data[3]);
         if (rd_beat_data[3] !== 32'hBEEF_0004) begin
             $display("  FAIL: WRAP beat3 mismatch"); errors = errors + 1;
         end else $display("  PASS");
 
         //------------------------------------------------------
-        // Test 4: FIXED Burst to FIFO peripheral
-        //   Write 4 words into FIFO, read 4 words back (FIFO order)
+        // Kiểm thử 4: Burst FIXED tới thiết bị ngoại vi FIFO
+        //   Ghi 4 từ vào FIFO, đọc lại 4 từ (theo thứ tự FIFO)
         //------------------------------------------------------
         $display("\n=== Test 4: FIXED Burst to FIFO ===");
         do_burst_write(32'h4000_0000, 32'hCAFE_0001, 4'hF, 8'h3, SIZE_4B, BURST_FIXED);
@@ -392,7 +392,7 @@ module tb_system_top;
         end else $display("  PASS");
 
         //------------------------------------------------------
-        // Test 5: Partial write with WSTRB (write high byte only)
+        // Kiểm thử 5: Ghi một phần với WSTRB (chỉ ghi byte cao nhất)
         //------------------------------------------------------
         $display("\n=== Test 5: WSTRB Partial Write ===");
         do_write(32'h0000_0100, 32'h1234_5678, 4'hF, 8'h0, SIZE_4B, BURST_INCR);
@@ -405,7 +405,7 @@ module tb_system_top;
         end else $display("PASS: WSTRB partial 0x%08h", captured_rdata);
 
         //------------------------------------------------------
-        // Test 6: Invalid address (expect DECERR)
+        // Kiểm thử 6: Địa chỉ không hợp lệ (kỳ vọng trả về DECERR)
         //------------------------------------------------------
         $display("\n=== Test 6: Invalid Address ===");
         do_write(32'hDEAD_0000, 32'h1234_5678, 4'hF, 8'h0, SIZE_4B, BURST_INCR);
@@ -416,7 +416,7 @@ module tb_system_top;
         end else $display("PASS: DECERR received");
 
         //------------------------------------------------------
-        // Summary
+        // Tóm tắt kết quả
         //------------------------------------------------------
         $display("\n==========================================");
         if (errors == 0)
@@ -429,7 +429,7 @@ module tb_system_top;
     end
 
     //----------------------------------------------------------
-    // Timeout watchdog (500 us)
+    // Bộ giám sát thời gian chờ - Timeout watchdog (500 us)
     //----------------------------------------------------------
     initial begin
         #500000;

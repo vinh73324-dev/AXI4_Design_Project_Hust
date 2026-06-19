@@ -1,27 +1,27 @@
-# compile.tcl – Vivado xvlog/xelab compile script
-# Replaces compile.do (Icarus/ModelSim)
+# compile.tcl – Kịch bản biên dịch Vivado xvlog/xelab
+# Thay thế cho compile.do (Icarus/ModelSim)
 #
-# Usage (from project root):
+# Cách dùng (từ thư mục gốc của dự án):
 #   vivado -mode batch -source sim/scripts/compile.tcl -log build/vivado.log -journal build/vivado.jou
-#   — or call from run.tcl which invokes this automatically.
+#   — hoặc được gọi từ run.tcl (tự động chạy kịch bản này).
 #
-# This script compiles all RTL source files and the testbench using
-# Vivado's xvlog (Verilog compiler) and xelab (elaborator).
+# Kịch bản này biên dịch tất cả các tệp nguồn RTL và testbench bằng công cụ
+# xvlog (trình biên dịch Verilog) và xelab (trình liên kết/tối ưu hóa thiết kế) của Vivado.
 # =====================================================================
 
-# ---- Configuration ----
+# ---- Cấu hình đường dẫn ----
 set script_path [file normalize [info script]]
 set proj_root   [file dirname [file dirname [file dirname $script_path]]]
 set inc_dir     "$proj_root/rtl/include"
 set build_dir   "$proj_root/build"
 
-# Create build directory if it does not exist
+# Tạo thư mục build nếu chưa tồn tại
 file mkdir $build_dir
 
-# Change working directory to build_dir to keep root clean of temp/log files
+# Chuyển thư mục làm việc sang build_dir để tránh các tệp tạm/log ghi vào thư mục gốc
 cd $build_dir
 
-# ---- Source file list (mirrors compile.do) ----
+# ---- Danh sách tệp nguồn RTL (tương ứng compile.do) ----
 set src_files [list \
     rtl/common/axi_beat_counter.v       \
     rtl/common/axi_address_generator.v  \
@@ -42,10 +42,10 @@ set src_files [list \
     rtl/top/axi_system_top.v            \
 ]
 
-# ---- Testbench ----
+# ---- Tệp Testbench ----
 set tb_file "sim/tb/tb_system_top.v"
 
-# ---- Step 1: Compile all Verilog sources with xvlog ----
+# ---- Bước 1: Biên dịch tất cả mã nguồn Verilog bằng xvlog ----
 puts "INFO: ============================================"
 puts "INFO: Compiling RTL source files with xvlog..."
 puts "INFO: ============================================"
@@ -58,7 +58,7 @@ foreach f $src_files {
     }
 }
 
-# Compile RTL sources (Verilog-2001 mode; use -sv for SystemVerilog)
+# Biên dịch nguồn RTL (chế độ Verilog-2001; sử dụng -sv cho SystemVerilog)
 exec xvlog -i $inc_dir \
     --work work \
     --log $build_dir/xvlog_rtl.log \
@@ -66,7 +66,7 @@ exec xvlog -i $inc_dir \
 
 puts "INFO: RTL compilation complete."
 
-# ---- Step 2: Compile testbench ----
+# ---- Bước 2: Biên dịch testbench ----
 puts "INFO: ============================================"
 puts "INFO: Compiling testbench with xvlog..."
 puts "INFO: ============================================"
@@ -78,7 +78,7 @@ exec xvlog -i $inc_dir \
 
 puts "INFO: Testbench compilation complete."
 
-# ---- Step 3: Elaborate design with xelab ----
+# ---- Bước 3: Liên kết và tối ưu hóa thiết kế bằng xelab ----
 puts "INFO: ============================================"
 puts "INFO: Elaborating design with xelab..."
 puts "INFO: ============================================"
@@ -90,5 +90,5 @@ exec xelab work.tb_system_top \
 
 puts "INFO: Elaboration complete. Snapshot: tb_system_top_sim"
 
-# Change working directory back to project root
+# Chuyển thư mục làm việc quay lại thư mục gốc dự án
 cd $proj_root

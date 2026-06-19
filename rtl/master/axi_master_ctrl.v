@@ -8,10 +8,10 @@ module axi_master_ctrl #(
     input  wire                   resetn,
     
     //-----------------------------------------
-    // User Simple Interface
+    // Giao diện người dùng đơn giản
     //-----------------------------------------
     input  wire                   user_start,
-    input  wire                   user_is_write, // 1: Write transaction, 0: Read transaction
+    input  wire                   user_is_write, // 1: Giao dịch Ghi, 0: Giao dịch Đọc
     input  wire [ADDR_WIDTH-1:0]  user_addr,
     input  wire [7:0]             user_len,
     input  wire [2:0]             user_size,

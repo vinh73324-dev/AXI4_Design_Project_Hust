@@ -4,7 +4,7 @@
 
 
 // Module: axi_slave_write_fsm
-// - Flow: AW handshake -> W beats -> B response.
+// - Luồng: Bắt tay AW -> Các beat W -> Phản hồi B.
 
 module axi_slave_write_fsm #(
     parameter ADDR_WIDTH  = `ADDR_WIDTH,
@@ -18,7 +18,7 @@ module axi_slave_write_fsm #(
     input  wire                   clk,
     input  wire                   rst_n,
 
-    // Write Address Channel
+    // Kênh Địa chỉ Ghi
     input  wire [ADDR_WIDTH-1:0]  awaddr,
     input  wire [LEN_WIDTH-1:0]   awlen,
     input  wire [SIZE_WIDTH-1:0]  awsize,
@@ -26,19 +26,19 @@ module axi_slave_write_fsm #(
     input  wire                   awvalid,
     output reg                    awready,
 
-    // Write Data Channel
+    // Kênh Dữ liệu Ghi
     input  wire [DATA_WIDTH-1:0]  wdata,
     input  wire [STRB_WIDTH-1:0]  wstrb,
     input  wire                   wlast,
     input  wire                   wvalid,
     output reg                    wready,
 
-    // Write Response Channel
+    // Kênh Phản hồi Ghi
     output reg  [RESP_WIDTH-1:0]  bresp,
     output reg                    bvalid,
     input  wire                   bready,
 
-    // Memory Interface
+    // Giao tiếp bộ nhớ
     output reg                    mem_write_en,
     output wire [ADDR_WIDTH-1:0]  mem_write_addr,
     output reg  [DATA_WIDTH-1:0]  mem_write_data,

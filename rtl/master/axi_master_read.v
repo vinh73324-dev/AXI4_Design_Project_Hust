@@ -10,7 +10,7 @@ module axi_master_read #(
     input  wire                   resetn,
     
     //-----------------------------------------
-    // User / Control Logic Interface
+    // Giao diện người dùng / Logic điều khiển
     //-----------------------------------------
     input  wire                   start_read,
     input  wire [ADDR_WIDTH-1:0]  target_addr,
@@ -26,7 +26,7 @@ module axi_master_read #(
     output reg  [1:0]             read_resp,
     
     //-----------------------------------------
-    // Kênh AR (Address Read)
+    // Kênh AR (Địa chỉ đọc)
     //-----------------------------------------
     output reg  [ADDR_WIDTH-1:0]  araddr,
     output reg  [7:0]             arlen,
@@ -36,7 +36,7 @@ module axi_master_read #(
     input  wire                   arready,
     
     //-----------------------------------------
-    // Kênh R (Read Data)
+    // Kênh R (Dữ liệu đọc)
     //-----------------------------------------
     input  wire [DATA_WIDTH-1:0]  rdata,
     input  wire [1:0]             rresp,
@@ -51,7 +51,7 @@ module axi_master_read #(
 
     reg [1:0] state, next_state;
 
-    // FSM State Register
+    // Thanh ghi trạng thái FSM
     always @(posedge clk or negedge resetn) begin
         if (!resetn) begin
             state <= IDLE;
@@ -60,7 +60,7 @@ module axi_master_read #(
         end
     end
 
-    // FSM Next State Logic & Outputs
+    // Logic chuyển trạng thái FSM và ngõ ra
     always @(*) begin
         next_state = state;
         

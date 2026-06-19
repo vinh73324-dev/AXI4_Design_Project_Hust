@@ -10,7 +10,7 @@ module axi_master_write #(
     input  wire                   resetn,
     
     //-----------------------------------------
-    // User / Control Logic Interface
+    // Giao diện người dùng / Logic điều khiển
     //-----------------------------------------
     input  wire                   start_write,
     input  wire [ADDR_WIDTH-1:0]  target_addr,
@@ -27,7 +27,7 @@ module axi_master_write #(
     output reg  [1:0]             write_resp,
     
     //-----------------------------------------
-    // Kênh AW (Address Write)
+    // Kênh AW (Địa chỉ ghi)
     //-----------------------------------------
     output reg  [ADDR_WIDTH-1:0]  awaddr,
     output reg  [7:0]             awlen,
@@ -37,7 +37,7 @@ module axi_master_write #(
     input  wire                   awready,
     
     //-----------------------------------------
-    // Kênh W (Write Data)
+    // Kênh W (Dữ liệu ghi)
     //-----------------------------------------
     output reg  [DATA_WIDTH-1:0]  wdata,
     output reg  [(DATA_WIDTH/8)-1:0] wstrb,
@@ -46,7 +46,7 @@ module axi_master_write #(
     input  wire                   wready,
     
     //-----------------------------------------
-    // Kênh B (Write Response)
+    // Kênh B (Phản hồi ghi)
     //-----------------------------------------
     input  wire [1:0]             bresp,
     input  wire                   bvalid,
@@ -63,7 +63,7 @@ module axi_master_write #(
 
     assign write_data_next = (state == SEND_DATA) && wvalid && wready;
 
-    // FSM State Register
+    // Thanh ghi trạng thái FSM
     always @(posedge clk or negedge resetn) begin
         if (!resetn) begin
             state <= IDLE;
@@ -86,7 +86,7 @@ module axi_master_write #(
         end
     end
 
-    // FSM Next State Logic & Outputs
+    // Logic chuyển trạng thái FSM và ngõ ra
     always @(*) begin
         next_state = state;
         
@@ -98,7 +98,7 @@ module axi_master_write #(
         
         wvalid  = 1'b0;
         wdata   = write_data_in;
-        wstrb   = write_strb_in; // Lấy từ user interface
+        wstrb   = write_strb_in; // Lấy từ giao diện người dùng
         wlast   = 1'b0;
         
         bready  = 1'b0;

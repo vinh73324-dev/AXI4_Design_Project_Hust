@@ -6,7 +6,7 @@
 // Module: axi_slave_controller
 
 // - Top-level AXI4 slave rút gọn.
-// - Gồm write FSM + read FSM + RAM model.
+// - Gồm FSM ghi + FSM đọc + mô hình bộ nhớ RAM.
 
 module axi_slave_controller #(
     parameter ADDR_WIDTH  = `ADDR_WIDTH,
@@ -20,7 +20,7 @@ module axi_slave_controller #(
     input  wire                   ACLK,
     input  wire                   ARESETn,
 
-    // Write Address Channel
+    // Kênh Địa chỉ Ghi
     input  wire [ADDR_WIDTH-1:0]  AWADDR,
     input  wire [LEN_WIDTH-1:0]   AWLEN,
     input  wire [SIZE_WIDTH-1:0]  AWSIZE,
@@ -28,19 +28,19 @@ module axi_slave_controller #(
     input  wire                   AWVALID,
     output wire                   AWREADY,
 
-    // Write Data Channel
+    // Kênh Dữ liệu Ghi
     input  wire [DATA_WIDTH-1:0]  WDATA,
     input  wire [STRB_WIDTH-1:0]  WSTRB,
     input  wire                   WLAST,
     input  wire                   WVALID,
     output wire                   WREADY,
 
-    // Write Response Channel
+    // Kênh Phản hồi Ghi
     output wire [RESP_WIDTH-1:0]  BRESP,
     output wire                   BVALID,
     input  wire                   BREADY,
 
-    // Read Address Channel
+    // Kênh Địa chỉ Đọc
     input  wire [ADDR_WIDTH-1:0]  ARADDR,
     input  wire [LEN_WIDTH-1:0]   ARLEN,
     input  wire [SIZE_WIDTH-1:0]  ARSIZE,
@@ -48,7 +48,7 @@ module axi_slave_controller #(
     input  wire                   ARVALID,
     output wire                   ARREADY,
 
-    // Read Data Channel
+    // Kênh Dữ liệu Đọc
     output wire [DATA_WIDTH-1:0]  RDATA,
     output wire [RESP_WIDTH-1:0]  RRESP,
     output wire                   RLAST,

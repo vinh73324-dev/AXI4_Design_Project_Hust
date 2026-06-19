@@ -1,26 +1,26 @@
-# wave.tcl – Vivado xsim Waveform Configuration (replaces wave.do for ModelSim)
+# wave.tcl – Cấu hình giản đồ sóng Vivado xsim (thay thế wave.do của ModelSim)
 #
-# This script is sourced by run.tcl during xsim simulation.
-# It adds key signals to the xsim waveform viewer (and to VCD logging).
+# Kịch bản này được gọi (source) bởi run.tcl trong quá trình mô phỏng bằng xsim.
+# Nó thêm các tín hiệu chính vào trình xem giản đồ sóng xsim (và ghi log VCD).
 #
-# Usage:
-#   Automatically sourced by run.tcl, or manually in xsim GUI:
+# Cách dùng:
+#   Tự động được gọi bởi run.tcl, hoặc chạy thủ công trong giao diện đồ họa xsim GUI:
 #     source sim/scripts/wave.tcl
 # =====================================================================
 
-# Helper: add_wave wrapper that catches errors for missing signals
+# Hàm bổ trợ: bao bọc add_wave để bắt lỗi nếu thiếu tín hiệu
 proc safe_add_wave {signal_path} {
     if {[catch {add_wave $signal_path} err]} {
         puts "WARNING: Could not add wave for $signal_path: $err"
     }
 }
 
-# ---- Clock & Reset ----
+# ---- Đồng hồ & Reset ----
 puts "INFO: Adding Clock & Reset signals..."
 add_wave /tb_system_top/clk
 add_wave /tb_system_top/rst_n
 
-# ---- User Control ----
+# ---- Tín hiệu điều khiển của người dùng ----
 puts "INFO: Adding User Control signals..."
 add_wave /tb_system_top/start
 add_wave /tb_system_top/op_write
@@ -34,12 +34,12 @@ add_wave /tb_system_top/done
 add_wave /tb_system_top/rdata
 add_wave /tb_system_top/resp
 
-# ---- Handshake outputs ----
+# ---- Các đầu ra bắt tay (handshake) ----
 puts "INFO: Adding Handshake signals..."
 safe_add_wave /tb_system_top/wdata_next
 safe_add_wave /tb_system_top/rdata_valid
 
-# ---- AW Channel (Write Address) ----
+# ---- Kênh AW (Địa chỉ ghi) ----
 puts "INFO: Adding AW Channel signals..."
 safe_add_wave /tb_system_top/dut/m_awaddr
 safe_add_wave /tb_system_top/dut/m_awlen
@@ -48,7 +48,7 @@ safe_add_wave /tb_system_top/dut/m_awburst
 safe_add_wave /tb_system_top/dut/m_awvalid
 safe_add_wave /tb_system_top/dut/m_awready
 
-# ---- W Channel (Write Data) ----
+# ---- Kênh W (Dữ liệu ghi) ----
 puts "INFO: Adding W Channel signals..."
 safe_add_wave /tb_system_top/dut/m_wdata
 safe_add_wave /tb_system_top/dut/m_wstrb
@@ -56,13 +56,13 @@ safe_add_wave /tb_system_top/dut/m_wlast
 safe_add_wave /tb_system_top/dut/m_wvalid
 safe_add_wave /tb_system_top/dut/m_wready
 
-# ---- B Channel (Write Response) ----
+# ---- Kênh B (Phản hồi ghi) ----
 puts "INFO: Adding B Channel signals..."
 safe_add_wave /tb_system_top/dut/m_bresp
 safe_add_wave /tb_system_top/dut/m_bvalid
 safe_add_wave /tb_system_top/dut/m_bready
 
-# ---- AR Channel (Read Address) ----
+# ---- Kênh AR (Địa chỉ đọc) ----
 puts "INFO: Adding AR Channel signals..."
 safe_add_wave /tb_system_top/dut/m_araddr
 safe_add_wave /tb_system_top/dut/m_arlen
@@ -71,7 +71,7 @@ safe_add_wave /tb_system_top/dut/m_arburst
 safe_add_wave /tb_system_top/dut/m_arvalid
 safe_add_wave /tb_system_top/dut/m_arready
 
-# ---- R Channel (Read Data) ----
+# ---- Kênh R (Dữ liệu đọc) ----
 puts "INFO: Adding R Channel signals..."
 safe_add_wave /tb_system_top/dut/m_rdata
 safe_add_wave /tb_system_top/dut/m_rresp

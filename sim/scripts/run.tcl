@@ -1,29 +1,29 @@
-# run.tcl – Vivado xsim simulation script (replaces run.do for ModelSim)
+# run.tcl – Kịch bản mô phỏng Vivado xsim (thay thế run.do của ModelSim)
 #
-# Usage (from project root AXI4_Design_Project_Hust/):
+# Cách dùng (từ thư mục gốc AXI4_Design_Project_Hust/):
 #   vivado -mode batch -source sim/scripts/run.tcl -log build/vivado.log -journal build/vivado.jou
 #
-# This script performs the full simulation flow:
-#   1. Compile all RTL + testbench  (xvlog)
-#   2. Elaborate the design         (xelab)
-#   3. Run simulation               (xsim)
+# Kịch bản này thực hiện toàn bộ luồng mô phỏng:
+#   1. Biên dịch tất cả RTL + testbench (xvlog)
+#   2. Liên kết và tối ưu thiết kế     (xelab)
+#   3. Chạy mô phỏng                   (xsim)
 # =====================================================================
 
-# ---- Configuration ----
+# ---- Cấu hình đường dẫn ----
 set script_path [file normalize [info script]]
 set proj_root   [file dirname [file dirname [file dirname $script_path]]]
 set inc_dir     "$proj_root/rtl/include"
 set build_dir   "$proj_root/build"
 set wave_tcl    "$proj_root/sim/scripts/wave.tcl"
 
-# Create build directory if it does not exist
+# Tạo thư mục build nếu chưa tồn tại
 file mkdir $build_dir
 
-# Change working directory to build_dir so that Vivado simulation temp/junk files
-# (like xsim.dir, logs, journals, playback, etc.) are generated inside the build folder.
+# Chuyển thư mục làm việc sang build_dir để các tệp tạm của Vivado
+# (như xsim.dir, logs, journals, playback, v.v.) được tạo ra bên trong thư mục build.
 cd $build_dir
 
-# ---- Source file list ----
+# ---- Danh sách tệp nguồn RTL ----
 set src_files [list \
     rtl/common/axi_beat_counter.v       \
     rtl/common/axi_address_generator.v  \
@@ -46,7 +46,7 @@ set src_files [list \
 set tb_file "sim/tb/tb_system_top.v"
 
 # =====================================================================
-# Step 1: Compile RTL sources
+# Bước 1: Biên dịch các tệp nguồn RTL
 # =====================================================================
 puts "================================================================"
 puts " Step 1/4: Compiling RTL source files (xvlog)..."
@@ -69,7 +69,7 @@ exec xvlog -i $inc_dir \
 puts "  -> RTL compilation OK"
 
 # =====================================================================
-# Step 2: Compile testbench
+# Bước 2: Biên dịch testbench
 # =====================================================================
 puts "================================================================"
 puts " Step 2/4: Compiling testbench (xvlog)..."
@@ -84,7 +84,7 @@ exec xvlog -i $inc_dir \
 puts "  -> Testbench compilation OK"
 
 # =====================================================================
-# Step 3: Elaborate design
+# Bước 3: Liên kết và tối ưu thiết kế (Elaborate)
 # =====================================================================
 puts "================================================================"
 puts " Step 3/4: Elaborating design (xelab)..."
@@ -99,36 +99,36 @@ exec xelab work.tb_system_top \
 puts "  -> Elaboration OK (snapshot: tb_system_top_sim)"
 
 # =====================================================================
-# Step 4: Run simulation
+# Bước 4: Chạy mô phỏng
 # =====================================================================
 puts "================================================================"
 puts " Step 4/4: Running simulation (xsim)..."
 puts "================================================================"
 
-# Build the xsim TCL command file on the fly
+# Tạo tệp lệnh TCL cho xsim khi đang chạy
 set xsim_cmd_file "$build_dir/xsim_run.tcl"
 set fh [open $xsim_cmd_file w]
 
-# Load waveform configuration if wave.tcl exists
+# Nạp cấu hình giản đồ sóng nếu wave.tcl tồn tại
 if {[file exists $wave_tcl]} {
     puts $fh "# Load waveform configuration"
     puts $fh "source $wave_tcl"
 }
 
-# Dump all signals to VCD for external viewers (optional)
+# Xuất tất cả tín hiệu ra tệp VCD để xem bằng công cụ ngoài (tùy chọn)
 puts $fh "open_vcd $build_dir/tb_system_top.vcd"
 puts $fh "log_vcd \[get_objects -r /tb_system_top/*\]"
 
-# Run to completion
+# Chạy mô phỏng đến khi hoàn thành
 puts $fh "run all"
 
-# Close VCD and quit
+# Đóng tệp VCD và thoát
 puts $fh "close_vcd"
 puts $fh "quit"
 
 close $fh
 
-# Execute xsim with the generated command file
+# Thực thi xsim với kịch bản lệnh đã tạo
 exec xsim tb_system_top_sim \
     -tclbatch $xsim_cmd_file \
     --log $build_dir/xsim.log \
@@ -145,5 +145,5 @@ puts " VCD file:  $build_dir/tb_system_top.vcd"
 puts " WDB file:  $build_dir/tb_system_top.wdb"
 puts "================================================================"
 
-# Change working directory back to project root
+# Chuyển thư mục làm việc quay lại thư mục gốc dự án
 cd $proj_root

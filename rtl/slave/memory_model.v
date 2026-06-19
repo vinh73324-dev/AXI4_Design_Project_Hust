@@ -4,8 +4,8 @@
 
 // Module: memory_model
 
-// - RAM behavioral model.
-// - Hỗ trợ WSTRB partial write.
+// - Mô hình hành vi bộ nhớ RAM.
+// - Hỗ trợ ghi một phần dùng WSTRB.
 
 
 module memory_model #(

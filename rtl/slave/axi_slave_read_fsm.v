@@ -4,7 +4,7 @@
 
 
 // Module: axi_slave_read_fsm
-// - Flow: AR handshake -> chuẩn bị địa chỉ -> R beats.
+// - Luồng: Bắt tay AR -> Chuẩn bị địa chỉ -> Các beat R.
 
 module axi_slave_read_fsm #(
     parameter ADDR_WIDTH  = `ADDR_WIDTH,
@@ -17,7 +17,7 @@ module axi_slave_read_fsm #(
     input  wire                   clk,
     input  wire                   rst_n,
 
-    // Read Address Channel
+    // Kênh Địa chỉ Đọc
     input  wire [ADDR_WIDTH-1:0]  araddr,
     input  wire [LEN_WIDTH-1:0]   arlen,
     input  wire [SIZE_WIDTH-1:0]  arsize,
@@ -25,14 +25,14 @@ module axi_slave_read_fsm #(
     input  wire                   arvalid,
     output reg                    arready,
 
-    // Read Data Channel
+    // Kênh Dữ liệu Đọc
     output reg  [DATA_WIDTH-1:0]  rdata,
     output reg  [RESP_WIDTH-1:0]  rresp,
     output reg                    rlast,
     output reg                    rvalid,
     input  wire                   rready,
 
-    // Memory Interface
+    // Giao tiếp bộ nhớ
     output wire [ADDR_WIDTH-1:0]  mem_read_addr,
     input  wire [DATA_WIDTH-1:0]  mem_read_data
 );

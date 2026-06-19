@@ -53,7 +53,7 @@ module axi_system_top #(
     wire [ADDR_WIDTH-1:0]  fifo_araddr; wire [7:0] fifo_arlen; wire [2:0] fifo_arsize; wire [1:0] fifo_arburst; wire fifo_arvalid; wire fifo_arready;
     wire [DATA_WIDTH-1:0]  fifo_rdata; wire [1:0] fifo_rresp; wire fifo_rlast; wire fifo_rvalid; wire fifo_rready;
 
-    // Select Signals
+    // Tín hiệu lựa chọn
     wire aw_sel_ram, aw_sel_fifo, aw_sel_err;
     wire ar_sel_ram, ar_sel_fifo, ar_sel_err;
 
@@ -67,7 +67,7 @@ module axi_system_top #(
         .user_wdata(user_wdata), .user_wstrb(user_wstrb), .user_wdata_next(user_wdata_next),
         .user_rdata(user_rdata), .user_rdata_valid(user_rdata_valid),
         .user_done(user_done), .user_resp(user_resp),
-        // Master AXI Ports
+        // Các cổng AXI của Master
         .awaddr(m_awaddr), .awlen(m_awlen), .awsize(m_awsize), .awburst(m_awburst), .awvalid(m_awvalid), .awready(m_awready),
         .wdata(m_wdata), .wstrb(m_wstrb), .wlast(m_wlast), .wvalid(m_wvalid), .wready(m_wready),
         .bresp(m_bresp), .bvalid(m_bvalid), .bready(m_bready),
@@ -78,28 +78,28 @@ module axi_system_top #(
     //-----------------------------------------
     // Khởi tạo Interconnect
     //-----------------------------------------
-    // Decode kênh ghi
+    // Giải mã kênh ghi
     address_decoder #(.ADDR_WIDTH(ADDR_WIDTH)) u_aw_dec (
         .addr_in(m_awaddr), .sel_ram(aw_sel_ram), .sel_fifo(aw_sel_fifo), .sel_error(aw_sel_err)
     );
     
     write_router #(.ADDR_WIDTH(ADDR_WIDTH), .DATA_WIDTH(DATA_WIDTH)) u_w_router (
         .sel_ram(aw_sel_ram), .sel_fifo(aw_sel_fifo),
-        // From Master
+        // Từ Master
         .master_awaddr(m_awaddr), .master_awlen(m_awlen), .master_awsize(m_awsize), .master_awburst(m_awburst), .master_awvalid(m_awvalid), .master_awready(m_awready),
         .master_wdata(m_wdata), .master_wstrb(m_wstrb), .master_wlast(m_wlast), .master_wvalid(m_wvalid), .master_wready(m_wready),
         .master_bresp(m_bresp), .master_bvalid(m_bvalid), .master_bready(m_bready),
-        // To RAM
+        // Tới RAM
         .ram_awaddr(ram_awaddr), .ram_awlen(ram_awlen), .ram_awsize(ram_awsize), .ram_awburst(ram_awburst), .ram_awvalid(ram_awvalid), .ram_awready(ram_awready),
         .ram_wdata(ram_wdata), .ram_wstrb(ram_wstrb), .ram_wlast(ram_wlast), .ram_wvalid(ram_wvalid), .ram_wready(ram_wready),
         .ram_bresp(ram_bresp), .ram_bvalid(ram_bvalid), .ram_bready(ram_bready),
-        // To FIFO
+        // Tới FIFO
         .fifo_awaddr(fifo_awaddr), .fifo_awlen(fifo_awlen), .fifo_awsize(fifo_awsize), .fifo_awburst(fifo_awburst), .fifo_awvalid(fifo_awvalid), .fifo_awready(fifo_awready),
         .fifo_wdata(fifo_wdata), .fifo_wstrb(fifo_wstrb), .fifo_wlast(fifo_wlast), .fifo_wvalid(fifo_wvalid), .fifo_wready(fifo_wready),
         .fifo_bresp(fifo_bresp), .fifo_bvalid(fifo_bvalid), .fifo_bready(fifo_bready)
     );
 
-    // Decode kênh đọc
+    // Giải mã kênh đọc
     address_decoder #(.ADDR_WIDTH(ADDR_WIDTH)) u_ar_dec (
         .addr_in(m_araddr), .sel_ram(ar_sel_ram), .sel_fifo(ar_sel_fifo), .sel_error(ar_sel_err)
     );
@@ -121,11 +121,11 @@ module axi_system_top #(
 
     read_data_mux #(.DATA_WIDTH(DATA_WIDTH)) u_r_mux (
         .sel_ram(ar_sel_ram), .sel_fifo(ar_sel_fifo),
-        // From RAM
+        // Từ RAM
         .ram_rdata(ram_rdata), .ram_rresp(ram_rresp), .ram_rlast(ram_rlast), .ram_valid(ram_rvalid), .ram_rready(ram_rready),
-        // From FIFO
+        // Từ FIFO
         .fifo_rdata(fifo_rdata), .fifo_rresp(fifo_rresp), .fifo_rlast(fifo_rlast), .fifo_valid(fifo_rvalid), .fifo_rready(fifo_rready),
-        // To Master
+        // Tới Master
         .master_rdata(m_rdata), .master_rresp(m_rresp), .master_rlast(m_rlast), .master_rvalid(m_rvalid), .master_rready(m_rready)
     );
 

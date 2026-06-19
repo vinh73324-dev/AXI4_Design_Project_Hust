@@ -1,17 +1,12 @@
-# Timescale chung: `1ns/1ps'
-# Các thành viên chú ý đến thư mục rtl/include
-
 # Cấu trúc thư mục
 ```
 AXI4_Design_Project_HUST/
-├── docs/                               # Tài liệu dự án
-│   ├── presentation/                   # Slide thuyết trình
-│   ├── report/                         # Báo cáo
-│   │   ├── images/                     # Ảnh sơ đồ, waveform, bảng biểu
-│   │   │   ├── Read datapath.pdf       # Sơ đồ khối đường truyền dữ liệu đọc (Read Datapath)
-│   │   │   └── Write datapath.pdf      # Sơ đồ khối đường truyền dữ liệu ghi (Write Datapath)
-│   │   └── bao_cao.pdf                 # File báo cáo xuất ra
-│   └── spec/                           # Tài liệu đặc tả kỹ thuật (Specification)
+├── docs/                               # Tài liệu dự án và sơ đồ bổ trợ
+│   ├── Read datapath.pdf               # Sơ đồ khối đường truyền dữ liệu đọc (Read Datapath)
+│   ├── Write datapath.pdf              # Sơ đồ khối đường truyền dữ liệu ghi (Write Datapath)
+│   ├── BaoCaoCK_Nhom2.pdf              # File báo cáo cuối kỳ chính thức (PDF)
+│   ├── Slide_Nhom2.pdf                 # Slide thuyết trình cuối kỳ (PDF)
+│   └── Appendix.pdf                    # Tài liệu phụ lục đính kèm
 │
 ├── rtl/                                # Mã nguồn RTL Verilog
 │   ├── include/                        # File định nghĩa dùng chung
@@ -72,15 +67,78 @@ AXI4_Design_Project_HUST/
 
 ## Hướng dẫn chạy mô phỏng bằng Vivado
 
-Chạy các lệnh sau từ **thư mục gốc (project root)** để biên dịch và mô phỏng. Toàn bộ file rác và log sẽ tự động được gom vào thư mục `build/`.
+Toàn bộ các file script chạy tự động (`.tcl`) đều sử dụng đường dẫn tương đối, do đó bạn bắt buộc phải thực hiện các lệnh từ **thư mục gốc (`AXI4_Design_Project_Hust`)** của dự án.
 
-### 1. Biên dịch và Chạy mô phỏng (Batch Mode)
-Chạy toàn bộ luồng mô phỏng (xvlog -> xelab -> xsim) và xuất kết quả:
-```bash
-vivado -mode batch -source sim/scripts/run.tcl -log build/vivado.log -journal build/vivado.jou
-```
-### 2. Xem dạng sóng (Waveform GUI)
-Mở giao diện đồ họa Vivado để xem dạng sóng đã lưu sau khi chạy mô phỏng:
+### 1. Cấu hình môi trường (Nếu cần)
+Để chạy được các lệnh của Vivado trực tiếp từ Terminal hoặc Command Prompt, thư mục `bin` của Vivado (ví dụ: `C:\Vivado\2025.2\Vivado\bin`) phải được thêm vào biến môi trường `PATH`. 
+Nếu chưa cấu hình vĩnh viễn, bạn có thể chạy lệnh cấu hình nhanh cho phiên làm việc hiện tại:
+
+- **Windows Command Prompt (CMD):**
+  ```cmd
+  set PATH=C:\Vivado\2025.2\Vivado\bin;%PATH%
+  ```
+- **Windows PowerShell:**
+  ```powershell
+  $env:Path = "C:\Vivado\2025.2\Vivado\bin;" + $env:Path
+  ```
+- **Linux / macOS:**
+  ```bash
+  export PATH=/tools/Xilinx/Vivado/2025.2/Vivado/bin:$PATH
+  ```
+
+### 2. Thực thi chạy mô phỏng
+Từ thư mục gốc của dự án, bạn có thể chọn một trong hai lựa chọn chạy sau:
+
+#### Lựa chọn 1: Chỉ chạy Biên dịch và Liên kết (Compile-only)
+Dùng để kiểm tra lỗi cú pháp và liên kết phần cứng mà không chạy mô phỏng. Khi thành công, terminal sẽ in ra `INFO: Elaboration complete.`.
+
+- **Linux / macOS / Windows PowerShell (dùng `\`):**
+  ```bash
+  vivado -mode batch \
+         -source sim/scripts/compile.tcl \
+         -log build/compile.log
+  ```
+- **Windows Command Prompt - CMD (dùng `^`):**
+  ```cmd
+  vivado -mode batch ^
+         -source sim/scripts/compile.tcl ^
+         -log build/compile.log
+  ```
+
+#### Lựa chọn 2: Chạy mô phỏng toàn bộ (Full Simulation)
+Dịch mã nguồn, chạy testbench toàn bộ kịch bản, xuất báo cáo kết quả và sinh dữ liệu dạng sóng. Khi thành công, terminal sẽ in ra `Simulation complete!`.
+
+- **Linux / macOS / Windows PowerShell (dùng `\`):**
+  ```bash
+  vivado -mode batch \
+         -source sim/scripts/run.tcl \
+         -log build/vivado.log \
+         -journal build/vivado.jou
+  ```
+- **Windows Command Prompt - CMD (dùng `^`):**
+  ```cmd
+  vivado -mode batch ^
+         -source sim/scripts/run.tcl ^
+         -log build/vivado.log ^
+         -journal build/vivado.jou
+  ```
+
+### 3. Xem kết quả dạng sóng (Waveform GUI)
+Sau khi chạy Lựa chọn 2 thành công, chạy lệnh sau để mở giao diện GUI của Vivado và xem dạng sóng trực quan:
 ```bash
 vivado -mode gui -wdb build/tb_system_top.wdb
 ```
+
+### 4. Quy trình chạy lại sau khi sửa đổi mã nguồn (RTL/Testbench)
+Khi bạn chỉnh sửa mã nguồn RTL trong `rtl/` hoặc file testbench `sim/tb/tb_system_top.v`:
+- **Nếu chạy tự động:** Chạy lại lệnh ở **Lựa chọn 2**.
+- **Nếu chạy từng bước (tiết kiệm thời gian debug):**
+  1. Biên dịch lại thiết kế:
+     ```bash
+     vivado -mode batch -source sim/scripts/compile.tcl
+     ```
+  2. Mô phỏng lại để cập nhật waveform:
+     ```bash
+     xsim tb_system_top_sim -R -wdb build/tb_system_top.wdb
+     ```
+- **Nếu đang mở GUI:** Không cần tắt đi mở lại. Hãy nhấn nút **Relaunch Simulation** (hoặc gõ `relaunch` trong Tcl Console của Vivado) để tự động biên dịch và nạp lại dạng sóng mới nhất.
